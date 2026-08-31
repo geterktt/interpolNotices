@@ -1,0 +1,5 @@
+pika==1.4.4
+
+python3-pika
+requests
+curl-cffi
