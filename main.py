@@ -1,16 +1,21 @@
-# This is a sample Python script.
+import pika
+from curl_cffi import requests as cf_requests
+import json
+import time
+import os
 
-# Press ⌃R to execute it or replace it with your code.
-# Press Double ⇧ to search everywhere for classes, files, tool windows, actions, and settings.
-
-
-def print_hi(name):
-    # Use a breakpoint in the code line below to debug your script.
-    print(f'Hi, {name}')  # Press ⌘F8 to toggle the breakpoint.
+INTERPOL_URL = "https://ws-public.interpol.int/notices/v1/red"
 
 
-# Press the green button in the gutter to run the script.
-if __name__ == '__main__':
-    print_hi('PyCharm')
 
-# See PyCharm help at https://www.jetbrains.com/help/pycharm/
+def fetch_notices():
+    response = cf_requests.get(
+        INTERPOL_URL,
+        impersonate="chrome124",
+        params={"resultPerPage": 20})
+    response.raise_for_status()
+    data = response.json()
+    return data.get("_embedded", {}).get("notices", [])
+
+
+
