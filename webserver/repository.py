@@ -33,8 +33,8 @@ class NoticesRepository:
         return row
 
     def save_or_update(self, notice):
-        entity_id = notice.get("entityId")
-        raw_json = json.dumps(notice)
+        entity_id = notice.get("entity_id")
+        raw_json = json.dumps(notice, sort_keys=True)
         now = datetime.now(timezone.utc).isoformat()
 
         nationalities_list = notice.get("nationalities")
@@ -49,8 +49,8 @@ class NoticesRepository:
         if existing_notice is None:
             is_alarm = 0
             connection.execute("""
-                INSERT INTO notices (entity_id, name, forename, nationality, raw_json, first_seen_at, last_updated, is_alarm)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?)""",(entity_id, notice.get("nationalities", [None])[0], raw_json, now, now, is_alarm))
+                INSERT INTO notices (entity_id, name, forename, nationality, raw_json, first_seen_at, last_updated_at, is_alarm)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?)""",(entity_id, notice.get("name"), notice.get("forename"), nationality, raw_json, now, now, is_alarm))
         elif existing_notice["raw_json"] != raw_json:
             is_alarm = 1
             connection.execute("""
@@ -62,3 +62,9 @@ class NoticesRepository:
         connection.commit()
         connection.close()
         return bool(is_alarm)
+
+    def get_all_notices(self):
+        connection = self.connect_db()
+        rows = connection.execute("SELECT * FROM notices ORDER BY last_updated_at DESC").fetchall()
+        connection.close()
+        return [dict(row) for row in rows]
