@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Interpol Red Notices</title>
+    <style>
+        body { font-family: sans-serif; margin: 2rem; }
+        table { border-collapse: collapse; width: 100%; }
+        th, td { border: 1px solid #ccc; padding: 8px; text-align: left; }
+        th { background: #eee; }
+        tr.alarm { background: #ffdddd; }
+    </style>
+</head>
+<body>
+    <h1>Interpol Red Notices</h1>
+
+    <table id="notices-table">
+        <thead>
+            <tr>
+                <th>Entity ID</th>
+                <th>Name</th>
+                <th>Forename</th>
+                <th>Nationality</th>
+                <th>First Seen</th>
+                <th>Last Updated</th>
+                <th>Alarm</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for notice in notices %}
+            <tr class="{{ 'alarm' if notice.is_alarm else '' }}">
+                <td>{{ notice.entity_id }}</td>
+                <td>{{ notice.name }}</td>
+                <td>{{ notice.forename }}</td>
+                <td>{{ notice.nationality }}</td>
+                <td>{{ notice.first_seen_at }}</td>
+                <td>{{ notice.last_updated_at }}</td>
+                <td>{{ "YES" if notice.is_alarm else "" }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <script>
+        async function refreshNotices() {
+            const res = await fetch('/api/notices');
+            const notices = await res.json();
+
+            const tbody = document.querySelector('#notices-table tbody');
+            tbody.innerHTML = '';
+
+            notices.forEach(notice => {
+                const row = document.createElement('tr');
+                if (notice.is_alarm) row.classList.add('alarm');
+                row.innerHTML = `
+                    <td>${notice.entity_id}</td>
+                    <td>${notice.name}</td>
+                    <td>${notice.forename}</td>
+                    <td>${notice.nationality}</td>
+                    <td>${notice.first_seen_at}</td>
+                    <td>${notice.last_updated_at}</td>
+                    <td>${notice.is_alarm ? "YES" : ""}</td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        setInterval(refreshNotices, 5000);
+    </script>
+</body>
+</html>

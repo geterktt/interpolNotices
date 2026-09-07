@@ -20,7 +20,7 @@ class InterpolClient:
         response = cf_requests.get(
             self.url,
             impersonate="chrome124",
-            params={"resultPerPage": 20})
+            params={"resultPerPage": 160})
         response.raise_for_status()
         data = response.json()
         return data.get("_embedded", {}).get("notices", [])

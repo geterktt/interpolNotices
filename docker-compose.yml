@@ -18,3 +18,14 @@ services:
     depends_on:
       rabbitmq:
         condition: service_healthy
+
+  webserver:
+    build: ./webserver
+    env_file: .env
+    environment:
+      - RABBITMQ_HOST=rabbitmq
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+    ports:
+      - "5001:5001"
